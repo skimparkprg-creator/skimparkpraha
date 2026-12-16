@@ -1,4 +1,8 @@
-# Netlify zveřejňuje jen složku "public". Nic se nesestavuje.
+# Netlify zveřejňuje složku "public". Nic se nesestavuje.
+# Serverová funkce pro objednávku voucheru je v netlify/functions.
 [build]
   publish = "public"
   command = ""
+
+[functions]
+  directory = "netlify/functions"
