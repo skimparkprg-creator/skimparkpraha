@@ -79,8 +79,18 @@ export default async (req) => {
     return json(502, { ok: false, status: 'unknown' });
   }
 
-  // 200 + potvrzovací stránka (bez znovu vykresleného formuláře) = odpověď přijata.
-  if (res.status === 200 && !text.includes('FB_PUBLIC_LOAD_DATA_')) {
+  // Google odpovídá na /formResponse takto (ověřeno 16. 12. 2026):
+  //  - 200 přímo na /formResponse = odpověď přijata (potvrzovací stránka; obsahuje
+  //    i FB_PUBLIC_LOAD_DATA_, takže podle obsahu stránky se to rozlišit nedá),
+  //  - 400 = odpověď neprošla kontrolou formuláře a nic se neuložilo.
+  // Přesměrování jinam (např. uzavřený formulář /closedform nebo přihlášení Google)
+  // za přijetí nepovažujeme.
+  let finalPath = '';
+  try { finalPath = new URL(res.url).pathname; } catch { /* prázdné */ }
+  const closed = /closedform/i.test(res.url) || /closedform/i.test(text);
+  console.log('voucher-order: google', res.status, finalPath.split('/').pop(), res.redirected ? 'redirected' : 'direct', text.length);
+
+  if (res.status === 200 && !res.redirected && finalPath.endsWith(`/${FORM_ID}/formResponse`) && !closed) {
     return json(200, { ok: true, status: 'accepted' });
   }
 

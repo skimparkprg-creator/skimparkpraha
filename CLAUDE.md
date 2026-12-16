@@ -23,17 +23,26 @@ Patička: HTML `<footer>`, klíč `footerLang` a řádek `const brand` (rok).
 4. Ukázat Radovanovi a počkat na „ok“.
 5. `git commit` (česká zpráva) a `git push origin main`.
 6. Zveřejnění: pokud Netlify NENÍ propojené s repem (`netlify api getSite --data '{"site_id":"e1c3c2dd-a4e7-439b-97e4-4d0ba8838730"}'` → `build_settings` je `{}`),
-   spusť `netlify deploy --prod --dir public --message "<popis>"`. Když propojené je, push stačí.
+   spusť `netlify deploy --prod --dir public --functions netlify/functions --message "<popis>"`. Když propojené je, push stačí.
 7. Ověřit živý web: `curl` na https://skimparkpraha.cz a porovnat s `public/index.html`.
 
 Vrácení: `git revert <commit>`, push a znovu deploy. Nebo v Netlify → Deploys → starší deploy → „Publish deploy“.
+
+## Objednávka voucheru
+- Prohlížeč → `POST /api/voucher-order` (`netlify/functions/voucher-order.mjs`) → Google Forms `formResponse`
+  formuláře `1FAIpQLSdRY3S5SuMLg99KURsOaCjfWrdPzqx5shcXh2IHsYmlYzeFbQ`.
+- Přijato = Google vrátí 200 přímo na `/formResponse`; 400 = odmítnuto (nic neuloženo); cokoli jiného = „nevíme“,
+  zákazník dostane pokyn neodesílat znovu. Potvrzovací stránka Googlu obsahuje i `FB_PUBLIC_LOAD_DATA_`!
+- Zpracování (řádek v „Objednávky“ v tabulce „Skimpark Praha — vouchery“, platební e-mail s QR, PDF voucher
+  po stavu „Zaplaceno“) dělá Apps Script projekt „Untitled project“ na skimparkprg@gmail.com. Nic z toho neduplikovat.
+- Testovat jen s e-mailem skimparkprg@gmail.com a obdarovaným „TEST nevyřizovat“. Každý test = skutečný řádek a e-mail.
+- Funkce se nasazuje jen přes `netlify deploy --prod --dir public --functions netlify/functions` (nebo propojený Git).
 
 ## Nikdy
 - Do repa nedávat hesla, tajné klíče (`sk_live_…`), seznam voucherových kódů ani údaje zákazníků. Repo je veřejné.
 - Nepřidávat zpět Netlify „Snippet injection“ s patičkou (patička je v kódu, byla by dvakrát).
 
 ## Otevřené věci
-- Vouchery: sekce v `index.html` mezi `VOUCHERY-START` a `VOUCHERY-KONEC` je vypnutá. Chybí ceny, platnost
-  a Stripe Payment Linky (Stripe účet na provozovatele Martina Šebíka), obchodní podmínky.
+- Prodávající ve voucherovém formuláři je Radovan Zach (IČO 24406376), v patičce webu je provozovatel Martin Šebík.
 - Rok v patičce je 2025.
 - `hero-poster.jpg` (náhledový obrázek videa) neexistuje – 404, už na původním webu.

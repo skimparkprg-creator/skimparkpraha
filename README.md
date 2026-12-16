@@ -37,14 +37,13 @@ Fotky předem zmenši, ideálně pod 500 kB.
 
 ## Vouchery
 
-Sekce je v `public/index.html` připravená, ale vypnutá. Hledej `VOUCHERY`.
+Tlačítko „Koupit dárkový voucher“ je pod ceníkem (`id="voucher"` v `public/index.html`).
+Rozbalí formulář přímo na stránce. Údaje odešle serverová funkce `netlify/functions/voucher-order.mjs`
+jako odpověď do produkčního Google formuláře. Řádek v listu „Objednávky“, platební e-mail i PDF voucher
+dělá dál stávající Apps Script (spouštěč „From form – On form submit“ → `onVoucherOrder`).
 
-1. Ve Stripe vytvoř platební odkaz (Payment Link) pro každý typ voucheru.
-2. V sekci nahraď každé `DOPLNIT` cenou, platností nebo odkazem. Platnost je tam česky i anglicky.
-3. Smaž řádek `VOUCHERY-START` a řádek `VOUCHERY-KONEC`.
-4. Zkontroluj náhled a zkus se prokliknout až na platbu.
-
-Nezapínej je, dokud nejsou hotové obchodní podmínky a není jasné, kdo a jak vouchery posílá.
+Když se ve Google formuláři změní otázky, cena nebo texty, musí se změnit i tady:
+ID polí (`entry.…`) jsou ve funkci, texty v sekci `voucher` v `index.html`.
 
 ## Když se něco pokazí
 
