@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light" />
+  <title>PEF Skimpark Praha</title>
+  <meta name="description" content="Největší skimboardová aréna v Česku. Veřejné vstupy, instruktáž v ceně, prkna a překážky k zapůjčení. Horní Počernice, Praha." />
+  <meta name="theme-color" content="#000000">
+  <style>
+    /* =====================
+       THEME
+       ===================== */
+    :root {
+      --bg: #000000;
+      --bg-2: #0a0a0a;
+      --bg-3: #0d0d0d;
+      --fg: #e8e8ea;
+      --muted: #9aa0a6;
+      --line: #1a1a1a;
+
+      /* CTA */
+      --accent: #ffffff;
+      --accent-contrast: #000000;
+
+      /* Akcenty ceník */
+      --tone1: #7dd3fc;  --tone1A: rgba(125,211,252,.35);
+      --tone2: #a78bfa;  --tone2A: rgba(167,139,250,.35);
+      --tone3: #34d399;  --tone3A: rgba(52,211,153,.35);
+      --tonePriv: #f59e0b; --tonePrivA: rgba(245,158,11,.35);
+
+      --radius: 16px;
+      --radius-lg: 24px;
+      --shadow-soft: 0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.02);
+      --shadow-strong: 0 30px 80px rgba(0,0,0,.8);
+      --maxw: 1200px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      line-height: 1.5; letter-spacing: .2px;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    .container { width: 92%; max-width: var(--maxw); margin-inline: auto; }
+
+    /* =====================
+       GLOBAL BACKGROUND WAVES (more pronounced)
+       ===================== */
+    .bg-waves{ position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .bg-waves .layer{
+      position: absolute; inset: -12vh;
+      opacity: 0.95;
+      background-repeat: repeat;
+      will-change: background-position, transform;
+      mix-blend-mode: screen;
+    }
+    :root{
+      --waves-1: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='100' viewBox='0 0 200 100'><path d='M0 50 C 35 15 70 85 100 50 S 165 85 200 50' stroke='%23ffffff' stroke-opacity='.16' stroke-width='1.25' fill='none'/></svg>");
+      --waves-2: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='120' viewBox='0 0 230 120'><path d='M0 60 C 40 28 90 92 115 60 S 190 92 230 60' stroke='%23ffffff' stroke-opacity='.12' stroke-width='1.25' fill='none'/></svg>");
+      --waves-3: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='250' height='170' viewBox='0 0 340 170'><path d='M0 85 C 55 20 110 150 170 85 S 280 150 340 85' stroke='%23ffffff' stroke-opacity='.10' stroke-width='1.3' fill='none'/></svg>");
+    }
+    .bg-waves .l1{
+      background-image: var(--waves-1);
+      background-size: 200px 100px;
+      animation: waves-slide-1 12s linear infinite;
+      transform: translateZ(0);
+    }
+    .bg-waves .l2{
+      background-image: var(--waves-2);
+      background-size: 230px 120px;
+      opacity: 0.9;
+      animation: waves-slide-2 28s linear infinite reverse;
+      transform: scale(1.15) rotate(181deg) translateZ(0);
+    }
+    .bg-waves .l3{
+      background-image: var(--waves-3);
+      background-size: 340px 170px;
+      opacity: 0.7;
+      animation: waves-slide-3 45s linear infinite;
+      transform: scale(1.25) translateZ(0);
+    }
+    @keyframes waves-slide-1{ from { background-position: 0 0; } to { background-position: 200px -8px; } }
+    @keyframes waves-slide-2{ from { background-position: 0 0; } to { background-position: -230px 6px; } }
+    @keyframes waves-slide-3{ from { background-position: 0 0; } to { background-position: 340px -12px; } }
+
+    /* =====================
+       BUTTONS
+       ===================== */
+    .btn {
+      --padx: 18px; --pady: 12px;
+      display:inline-flex; align-items:center; gap:10px; padding: var(--pady) var(--padx);
+      border-radius: 999px; position:relative; border: 1px solid var(--line);
+      transition: transform .25s ease, box-shadow .25s ease,
+                  background-color .5s ease, color .5s ease, border-color .5s ease;
+      will-change: transform, background-color, color;
+      overflow: hidden; cursor: pointer;
+      --mx: 50%; --my: 50%;
+      --drop-d: 0px;
+      --drop-color: rgba(255,255,255,.15);
+      z-index: 1;
+    }
+    .btn-ghost { background: transparent; color: var(--fg); }
+    .btn-cta   { background: var(--accent); color: var(--accent-contrast); border-color: transparent; box-shadow: 0 10px 30px var(--glow); }
+    .btn-cta:hover   { background: var(--accent-contrast); color: var(--accent); border-color: rgba(255,255,255,.18); box-shadow: 0 18px 40px var(--glow); }
+    .btn-ghost:hover { background: var(--accent); color: var(--accent-contrast); border-color: transparent; }
+    .btn::before{
+      content:""; position:absolute; left: var(--mx); top: var(--my);
+      width: var(--drop-d); height: var(--drop-d);
+      background: var(--drop-color);
+      border-radius: 999px; transform: translate(-50%, -50%) scale(0);
+      transition: transform 1.6s cubic-bezier(.22,1,.36,1), background-color .6s ease;
+      pointer-events:none; filter: blur(.2px);
+      mix-blend-mode: normal;
+    }
+    .btn:hover::before{ transform: translate(-50%, -50%) scale(1); }
+    .btn-ghost{ --drop-color: rgba(255,255,255,.16); }
+    .btn-cta  { --drop-color: rgba(0,0,0,.16); }
+    .btn:hover { transform: translateY(-2px); }
+
+    /* =====================
+       HERO
+       ===================== */
+    .hero { position:relative; min-height: 100vh; display:grid; place-items:center; overflow:hidden; z-index: 1; }
+    .hero video {
+      position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+      filter: saturate(0.85) contrast(1.05) brightness(0.85);
+      transform: translateZ(0); z-index:0;
+    }
+    .hero .fallback { position:absolute; inset:0; background: #000; z-index:-1; pointer-events:none; }
+    .hero::after {
+      content:""; position:absolute; inset:0; pointer-events:none; z-index:1;
+      background:
+        radial-gradient(1200px 600px at 50% 20%, transparent 0%, rgba(0,0,0,.35) 60%, rgba(0,0,0,.7) 100%),
+        linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.75) 30%, rgba(0,0,0,.9) 100%);
+    }
+    .grain {
+      position:absolute; inset:-40px; pointer-events:none; z-index:2; opacity:.08; mix-blend-mode:soft-light;
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23n)" opacity="0.9"/></svg>');
+      background-size: 180px;
+    }
+
+    .hero-content { position:relative; z-index:3; text-align:center; padding: 0; display:flex; flex-direction:column; align-items:center; justify-content:center; min-height: 80vh; }
+    .eyebrow { text-transform:uppercase; letter-spacing: .35em; font-size: .68rem; color: #8e949c; opacity:.8; }
+    h1.hero-title { font-size: clamp(28px, 5.2vw, 56px); line-height: 1.06; margin: 10px 0 12px; font-weight: 700; color: #ffffff; opacity: .92; }
+    .hero-sub { font-size: clamp(14px, 1.5vw, 18px); color: #a6adb6; opacity: .9; max-width: 760px; margin: 0 auto 24px; letter-spacing: .1px; }
+    .hero-ctas { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+
+    /* Hero – skákající šipka dolů */
+    .scroll-down{
+      position:absolute; left:50%; bottom:22px; transform: translateX(-50%);
+      width:46px; height:46px; display:grid; place-items:center;
+      border:1px solid var(--line); border-radius:999px;
+      background: rgba(255,255,255,.04); color:#eaeaea;
+      box-shadow: var(--shadow-soft); z-index:4;
+      opacity:.9; transition: opacity .35s ease, transform .35s ease, background-color .35s ease, border-color .35s ease;
+      animation: sd-bounce 2.6s ease-in-out infinite;
+    }
+    .scroll-down:hover{ opacity:1; background: rgba(255,255,255,.08); border-color:#242424; transform: translateX(-50%) translateY(-2px); }
+    .scroll-down svg{ width:20px; height:20px; }
+    @keyframes sd-bounce{
+      0%,100%{ transform: translateX(-50%) translateY(0); }
+      50%    { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* =====================
+       SECTIONS
+       ===================== */
+    section { padding: 80px 0; position:relative; z-index: 1; }
+    .section-title { font-size: clamp(24px, 3.6vw, 42px); line-height:1.1; margin:0 0 18px; }
+    .section-sub { color: #b4bac3; max-width: 720px; }
+
+    /* =====================
+       FEATURE GALLERY
+       ===================== */
+    .feature-gallery { min-height: 100vh; padding: 0; display:grid; place-items:center; }
+    .feature-gallery .container { height: 100%; display:grid; }
+    .feature-grid {
+      height: 100%;
+      display:grid; grid-template-columns: 1fr 1fr; gap:14px; align-items:stretch;
+      grid-template-rows: 1fr;
+    }
+    .feature-grid figure {
+      margin:0; position:relative; overflow:hidden; border-radius:0;
+      border:1px solid var(--line); background:#0b0b0b;
+      box-shadow: var(--shadow-soft); height: 100%;
+    }
+    .feature-grid img {
+      width:100%; height:100%; object-fit:cover; display:block;
+      filter: grayscale(100%) saturate(0);
+      transition: filter .45s ease, transform .4s ease; border-radius:0;
+    }
+    .feature-grid figure:hover img,
+    .feature-grid figure:focus-visible img { filter: none; transform: scale(1.3); transition: transform 8s ease, filter .45s ease; }
+    .feature-grid .big { height: 100%; }
+    .feature-grid .col { display:grid; grid-template-rows: 1fr 1fr; gap:14px; height: 100%; }
+
+    @media (max-width: 980px){
+      .feature-gallery { min-height: 100vh; }
+      .feature-gallery .container { height:auto; }
+      .feature-grid { grid-template-columns: 1fr; height:auto; }
+      .feature-grid .big { height: 50vh; }
+      .feature-grid .col { grid-template-rows: none; }
+      .feature-grid .col figure { height: 40vh; }
+    }
+
+    /* =====================
+       PRICING
+       ===================== */
+    .price-head { display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .price-note { color:#aeb3bb; }
+    .tiers { display:grid; grid-template-columns: repeat(12, 1fr); gap:18px; margin-top: 28px; }
+    .tier {
+      grid-column: span 12;
+      background: #0b0b0b;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 22px;
+      position: relative;
+      box-shadow: var(--shadow-soft);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
+      overflow: hidden;
+      --tone: var(--tone1);
+      --toneA: var(--tone1A);
+    }
+    .tier[data-tone="1"] { --tone: var(--tone1); --toneA: var(--tone1A); }
+    .tier[data-tone="2"] { --tone: var(--tone2); --toneA: var(--tone2A); }
+    .tier[data-tone="3"] { --tone: var(--tone3); --toneA: var(--tone3A); }
+
+    .tier::before {
+      content:""; position:absolute; left:12px; right:12px; top:10px; height:3px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--tone), rgba(255,255,255,.06));
+      transition: transform .25s ease, opacity .25s ease;
+    }
+    .tier::after {
+      content:""; position:absolute; inset:-1px; border-radius: inherit; pointer-events:none;
+      background: radial-gradient(140px 140px at var(--mx,50%) var(--my,50%), var(--toneA), transparent 60%);
+      opacity: 0; transition: opacity .25s ease;
+    }
+
+    .t-row { display:flex; gap:16px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+    .t-left { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+    .t-name { font-size: 18px; font-weight: 700; letter-spacing:.2px; }
+    .t-price { font-size: clamp(26px, 3.2vw, 40px); font-weight: 800; letter-spacing:.3px; transition: transform .25s ease, letter-spacing .25s ease; }
+    .t-cta { display:flex; gap:10px; align-items:center; }
+
+    .tag {
+      font-size: 12px; letter-spacing:.15em; text-transform:uppercase; padding:6px 10px; border-radius:999px;
+      background: rgba(255,255,255,.06); border:1px solid var(--line); color:#e4e7eb; transition: transform .25s ease;
+    }
+    .tag.best { background: var(--tone); border-color: transparent; color:#000; }
+
+    .t-list { margin: 10px 0 0; padding: 0; list-style: none; display:flex; gap:14px; flex-wrap:wrap; color:#c3c8cf; font-size:14px; }
+    .t-list li { position:relative; padding-left:18px; }
+    .t-list li::before { content:"✓"; position:absolute; left:0; top:0; opacity:.9; }
+
+    .tier:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255,255,255,.12);
+      box-shadow: 0 20px 60px rgba(0,0,0,.7), 0 10px 30px var(--toneA);
+      background: linear-gradient(180deg, #0b0b0b, #0a0a0a);
+    }
+    .tier:hover::before { transform: scaleY(1.2); opacity: .95; }
+    .tier:hover::after { opacity: .9; }
+    .tier:hover .t-price { transform: translateY(-1px) scale(1.03); letter-spacing: .4px; }
+    .tier:hover .tag.best { transform: translateY(-1px); }
+    .tier:hover .btn-cta { box-shadow: 0 14px 36px var(--toneA), 0 0 0 1px rgba(255,255,255,.12) inset; }
+
+    /* Privát */
+    .private {
+      grid-column: span 12;
+      background:
+        radial-gradient(60% 120% at 0% 0%, rgba(245,158,11,.10), transparent 60%),
+        linear-gradient(180deg, #0b0b0b, #0a0a0a);
+      border: 1px solid #2a2a2a;
+      display:grid; gap: 18px; padding: 26px; border-radius: 22px;
+      position: relative; overflow:hidden;
+      --tone: var(--tonePriv); --toneA: var(--tonePrivA);
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
+    }
+    .private::after{
+      content:""; position:absolute; inset:-1px; border-radius:inherit; pointer-events:none;
+      background: radial-gradient(180px 180px at var(--mx,50%) var(--my,50%), var(--tonePrivA), transparent 60%);
+      opacity: 0; transition: opacity .25s ease;
+    }
+    .private:hover{
+      transform: translateY(-3px);
+      border-color: rgba(245,158,11,.5);
+      box-shadow: 0 20px 60px rgba(0,0,0,.7), 0 10px 30px var(--tonePrivA);
+    }
+    .private:hover::after{ opacity:.9; }
+
+    @media (min-width: 900px){
+      .tier { grid-column: span 4; }
+      .private { grid-template-columns: 1.2fr 1fr; align-items:center; }
+    }
+
+    .priv-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .priv-title { font-size: clamp(20px, 2.6vw, 28px); margin:0; }
+    .priv-chip { font-size:12px; padding:6px 10px; border-radius:999px; background:rgba(245,158,11,.15); border:1px solid rgba(245,158,11,.35); color:#f7d694; letter-spacing:.12em; text-transform:uppercase; }
+    .priv-desc { color:#c9ced6; }
+    .priv-list { margin: 10px 0 0; padding:0; list-style:none; color:#cbd1d9; font-size:14px; }
+    .priv-list li { position:relative; padding-left:18px; margin:4px 0; }
+    .priv-list li::before { content:"•"; position:absolute; left:5px; top:0; color:#f7d694; }
+
+    .price-footnote { margin-top: 14px; color:#9ea4ad; font-size: 13px; }
+
+    /* =====================
+       HOW (simple flow with arrows)
+       ===================== */
+    .flow-simple { display:flex; align-items:stretch; gap:18px; margin-top: 26px; flex-wrap: nowrap; }
+    .s-step {
+      flex: 1 1 0; background: #0b0b0b; border: 1px solid var(--line); border-radius: 18px; padding: 18px; min-height: 130px;
+      display:flex; flex-direction:column; gap:8px; transition: transform .25s, box-shadow .25s, border-color .25s;
+    }
+    .s-step:hover { transform: translateY(-2px); box-shadow: var(--shadow-soft); border-color:#242424; }
+    .s-head { display:flex; align-items:center; gap:10px; }
+    .s-ico { width: 26px; height: 26px; border-radius: 50%; display:grid; place-items:center; border:1px solid var(--line); opacity:.9; background: rgba(255,255,255,.03); flex:0 0 auto; }
+    .s-title { margin:0; font-size: 16px; letter-spacing:.2px; }
+    .s-desc  { margin:0; color:#c3c8cf; font-size: 14px; }
+    .s-mini  { margin-top:auto; color:#aab1ba; font-size: 12.5px; opacity:.95; }
+    .s-arrow { align-self:center; flex:0 0 auto; width: 42px; height: 42px; display:grid; place-items:center; opacity:.6; }
+    .s-arrow svg { width:26px; height:26px; }
+    @media (max-width: 980px) { .flow-simple { flex-direction: column; } .s-arrow { transform: rotate(90deg); width: 32px; height: 32px; opacity:.5; } }
+
+    /* Contact */
+    .contact-wrap{ display:grid; grid-template-columns: repeat(12, 1fr); gap:18px; margin-top:20px; }
+    .contact-info{ grid-column: span 12; display:grid; gap:18px; }
+    .map-card{
+      grid-column: span 12; position:relative; overflow:hidden; min-height:380px;
+      border:1px solid var(--line); background:#0b0b0b; border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+    }
+    @media (min-width: 980px){
+      .contact-info{ grid-column: span 5; }
+      .map-card{ grid-column: span 7; min-height:520px; }
+    }
+    .contact-card{
+      border:1px solid var(--line); background:#0b0b0b; border-radius: var(--radius-lg); padding:22px;
+      box-shadow: var(--shadow-soft);
+    }
+    .contact-row{ display:flex; align-items:center; gap:12px; margin:.35em 0; color:#cbd1d9; }
+    .contact-row svg{ width:18px; height:18px; opacity:.9; flex:0 0 auto; }
+    .contact-actions{ margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; }
+
+    .map-card iframe{
+      position:absolute; inset:0; width:100%; height:100%; border:0;
+      filter: grayscale(10%) contrast(1.05) brightness(.95);
+    }
+    .map-pin{
+      position:absolute; left:14px; top:14px; z-index:2;
+      padding:6px 10px; border-radius:999px; font-size:.78rem; letter-spacing:.04em;
+      background: rgba(255,255,255,.06); border:1px solid var(--line); color:#e8e8ea;
+      box-shadow: var(--shadow-soft);
+    }
+    .map-actions{
+      position:absolute; right:14px; bottom:14px; z-index:2;
+      display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;
+    }
+    .map-actions .btn{ padding:8px 12px; font-size:.82rem; }
+    .map-actions .btn-ghost{ background: rgba(255,255,255,.06); }
+    .map-actions .btn-ghost:hover{ background: var(--accent); color: var(--accent-contrast); }
+
+    /* ==== MAP BUTTONS: glass ==== */
+    .map-actions .btn{
+      --glass-bg: rgba(12,12,14,.42);
+      --glass-bg-hover: rgba(12,12,14,.56);
+      --glass-border: rgba(255,255,255,.22);
+
+      background: var(--glass-bg);
+      border-color: var(--glass-border);
+      color: #eaeaea;
+
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
+      backdrop-filter: blur(10px) saturate(140%);
+
+      box-shadow: 0 10px 24px rgba(0,0,0,.28);
+    }
+    .map-actions .btn-ghost{ background: var(--glass-bg); }
+    .map-actions .btn:hover,
+    .map-actions .btn-ghost:hover{
+      background: var(--glass-bg-hover);
+      border-color: rgba(255,255,255,.28);
+      color:#fff;
+    }
+    .map-actions{ transform: translateZ(0); }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+      .map-actions .btn{ background: rgba(12,12,14,.70); }
+    }
+
+    /* Footer */
+    footer { padding: 40px 0 60px; color:#a8aeb6; }
+
+    /* =====================
+       FAB: zpět nahoru
+       ===================== */
+    .to-top{
+      position: fixed; right:22px; bottom:22px; z-index:6;
+      width:48px; height:48px; display:grid; place-items:center;
+      border:1px solid var(--line); border-radius:999px;
+      background: rgba(255,255,255,.04); color:#eaeaea;
+      box-shadow: var(--shadow-soft);
+      opacity:0; transform: translateY(8px);
+      pointer-events:none;
+      transition: opacity .35s ease, transform .35s ease, background-color .35s ease, border-color .35s ease;
+    }
+    .to-top.show{ opacity:1; transform: translateY(0); pointer-events:auto; }
+    .to-top:hover{ background: rgba(255,255,255,.08); border-color:#242424; }
+    .to-top svg{ width:20px; height:20px; }
+
+    /* =====================
+       HOW – upgraded rail timeline
+       ===================== */
+    #jak { position: relative; }
+    .how-badges{ display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .how-badge{
+      font-size:.72rem; padding:6px 10px; border-radius:999px;
+      background:rgba(255,255,255,.06); border:1px solid var(--line); color:#e4e7eb;
+    }
+    .how-rail{
+      counter-reset: step;
+      display:grid; grid-template-columns: repeat(4, 1fr); gap:18px;
+      margin-top:24px; position:relative;
+    }
+    .how-rail::before{
+      content:""; position:absolute; left:6px; right:6px; top:50%;
+      height:3px; border-radius:999px;
+      background: linear-gradient(90deg, rgba(255,255,255,.05), rgba(255,255,255,.18), rgba(255,255,255,.05));
+      background-size:200% 100%;
+      animation: rail-flow 10s linear infinite;
+      filter: blur(.1px);
+    }
+    @keyframes rail-flow{ from{background-position:0 0} to{background-position:200% 0} }
+
+    .how-step{
+      position:relative; z-index:1;
+      background: linear-gradient(180deg, #0b0b0b, #0a0a0a);
+      border:1px solid var(--line); border-radius:18px; padding:18px;
+      display:flex; flex-direction:column; gap:10px; min-height:160px;
+      transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background-color .25s ease;
+      --tone: rgba(255,255,255,.12); --toneA: rgba(255,255,255,.06);
+    }
+    .how-step[data-tone="1"]{ --tone: var(--tone1); --toneA: var(--tone1A); }
+    .how-step[data-tone="2"]{ --tone: var(--tone2); --toneA: var(--tone2A); }
+    .how-step[data-tone="3"]{ --tone: var(--tone3); --toneA: var(--tone3A); }
+
+    .how-step::before{
+      content: counter(step); counter-increment: step;
+      position:absolute; top:-12px; left:14px; width:28px; height:28px;
+      display:grid; place-items:center;
+      background: var(--accent); color: var(--accent-contrast);
+      border-radius:999px; font-weight:800; font-size:13px;
+      box-shadow: 0 10px 24px rgba(255,255,255,.14);
+    }
+    .how-step:hover{
+      transform: translateY(-4px);
+      border-color:#262626;
+      box-shadow: 0 18px 48px rgba(0,0,0,.6), 0 10px 28px var(--toneA);
+    }
+    .how-step:hover .how-ico{ transform: scale(1.06); border-color:#2a2a2a; background: rgba(255,255,255,.06); }
+    .how-step::after{
+      content:""; position:absolute; inset:-1px; border-radius:inherit; pointer-events:none;
+      background: radial-gradient(180px 160px at 50% 28%, var(--toneA), transparent 60%);
+      opacity:0; transition: opacity .25s ease;
+    }
+    .how-step:hover::after{ opacity:.9; }
+
+    .how-head{ display:flex; align-items:center; gap:12px; }
+    .how-ico{
+      width:44px; height:44px; display:grid; place-items:center; flex:0 0 auto;
+      border-radius:12px; border:1px solid var(--line); background: rgba(255,255,255,.03);
+      transition: transform .25s ease, background-color .25s ease, border-color .25s ease;
+    }
+    .how-title{ margin:0; font-size:16px; letter-spacing:.2px; }
+    .how-desc { margin:0; color:#c3c8cf; font-size:14px; }
+    .how-tip  { margin-top:auto; font-size:12.5px; color:#aab1ba; opacity:.95; display:flex; align-items:center; gap:8px; }
+    .how-tip svg{ width:14px; height:14px; opacity:.8; }
+
+    @media (max-width:980px){
+      .how-rail{ grid-template-columns: 1fr; }
+      .how-rail::before{
+        left:22px; right:auto; top:0; bottom:0; width:3px; height:auto;
+        background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.18), rgba(255,255,255,.05));
+        animation: rail-flow-vert 10s linear infinite;
+      }
+      @keyframes rail-flow-vert{ from{background-position:0 0} to{background-position:0 200%} }
+      .how-step{ min-height:unset; padding-left:18px; }
+      .how-step::before{ left:-6px; top:12px; }
+    }
+
+    .reveal{ opacity:0; transform: translateY(8px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible{ opacity:1; transform:none; }
+
+    /* === Language switch === */
+    .lang-switch{
+      position: fixed; top: 14px; right: 14px; z-index: 9;
+      padding: 6px 10px; border-radius: 999px;
+      font-size: 11px; letter-spacing:.16em; text-transform: uppercase;
+      color:#cfd3da; background: rgba(255,255,255,.05);
+      border:1px solid var(--line); opacity:.88; cursor: pointer;
+      transition: background-color .25s ease, border-color .25s ease, transform .2s ease, opacity .25s ease;
+      user-select:none; -webkit-tap-highlight-color: transparent;
+    }
+    .lang-switch:hover{ background: rgba(255,255,255,.08); border-color:#242424; opacity:1; transform: translateY(-1px); }
+    .lang-switch:active{ transform: translateY(0); }
+
+    /* =====================
+       RESERVATION (cal.com embed)
+       ===================== */
+    .rez-card{
+      border:1px solid var(--line);
+      background:#0b0b0b;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      overflow:hidden;
+    }
+    .cal-iframe{
+      width:100%;
+      height:780px;   /* přiměřená výška na desktopu */
+      border:0;
+      display:block;
+      background:#0b0b0b;
+    }
+    @media (max-width:980px){
+      .cal-iframe{ height:960px; } /* víc místa na mobilu */
+    }
+    .rez-fallback{ margin-top:10px; color:#a8aeb6; font-size:13px; }
+
+  </style>
+</head>
+<body>
+  <!-- GLOBAL WAVES BACKGROUND -->
+  <div class="bg-waves" aria-hidden="true">
+    <div class="layer l1"></div>
+    <div class="layer l2"></div>
+    <div class="layer l3"></div>
+  </div>
+
+  <!-- ===================== HERO ===================== -->
+  <header class="hero" id="top">
+    <video id="heroVideo" autoplay muted loop playsinline webkit-playsinline preload="auto" poster="hero-poster.jpg" data-parallax data-speed="-0.12">
+      <source src="hero-placeholder.mp4" type="video/mp4" />
+    </video>
+    <div class="fallback" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="hero-content container">
+      <div class="eyebrow reveal" data-delay="0">Skimboard aréna • Praha</div>
+      <h1 class="hero-title reveal" data-delay="80">Skimpark, kde se sveze každý</h1>
+      <p class="hero-sub reveal" data-delay="140">Veřejné vstupy pro všechny úrovně. Instruktáž v ceně, prkna a překážky k zapůjčení. Voda je průběžně filtrovaná. Chill zóna, občerstvení a dobrá hudba.</p>
+      <div class="hero-ctas reveal" data-delay="220">
+        <a href="#rezervace" class="btn btn-cta">Rezervovat termín</a>
+        <a href="#cenik" class="btn btn-ghost">Mrknout na ceník</a>
+      </div>
+    </div>
+      <button class="lang-switch" id="langSwitch" aria-label="Switch to English">ENG</button>
+
+    <!-- Skákající šipka dolů -->
+    <a href="#galerie" class="scroll-down" aria-label="Sjet dolů na fotky">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#e8e8ea" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="6 9 12 15 18 9"></polyline>
+      </svg>
+    </a>
+  </header>
+
+  <!-- ===================== HOW (upgraded) ===================== -->
+  <section id="jak">
+    <div class="container">
+      <h2 class="section-title reveal">Jak to u nás funguje</h2>
+      <p class="section-sub reveal" data-delay="60">Rezervuješ → dorazíš → krátká instruktáž → jezdíš...</p>
+
+      <div class="how-badges reveal" data-delay="80">
+        <span class="how-badge">Instruktáž v ceně</span>
+        <span class="how-badge">Vybavení v ceně</span>
+        <span class="how-badge">Filtrovaná voda</span>
+        <span class="how-badge">Vhodné pro nováčky</span>
+      </div>
+
+      <div class="how-rail reveal" data-delay="100">
+        <!-- steps ... (beze změny) -->
+        <!-- 1 -->
+        <article class="how-step" data-tone="1">
+          <div class="how-head">
+            <div class="how-ico">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+                <line x1="16" y1="3" x2="16" y2="7"></line>
+                <line x1="8" y1="3" x2="8" y2="7"></line>
+                <line x1="3" y1="11" x2="21" y2="11"></line>
+              </svg>
+            </div>
+            <h4 class="how-title">Rezervace</h4>
+          </div>
+          <p class="how-desc">Vyber si čas v kalendáři. O prázdninách ideálně 24&nbsp;h předem.</p>
+          <div class="how-tip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4M2 12h4M18 12h4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/>
+            </svg>
+            Platba probíhá na místě.
+          </div>
+        </article>
+
+        <!-- 2 -->
+        <article class="how-step" data-tone="2">
+          <div class="how-head">
+            <div class="how-ico">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 5-9 12-9 12S3 15 3 10a9 9 0 1 1 18 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+            </div>
+            <h4 class="how-title">Příchod</h4>
+          </div>
+          <p class="how-desc">Horní Počernice – převlékneš se, krátké info a jdeš na briefing.</p>
+          <div class="how-tip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18M3 12h18M3 18h18"/>
+            </svg>
+            Vem plavky, ručník, boty do vody.
+          </div>
+        </article>
+
+        <!-- 3 -->
+        <article class="how-step" data-tone="3">
+          <div class="how-head">
+            <div class="how-ico">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 12a6 6 0 1 0 6-6h-2"></path>
+                <path d="M10 6H6v6"></path>
+              </svg>
+            </div>
+            <h4 class="how-title">Instruktáž & vybavení</h4>
+          </div>
+          <p class="how-desc">Základy vysvětlíme. Prkna a překážky jsou k zapůjčení.</p>
+          <div class="how-tip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 20v-6M6 20v-2M18 20v-10"/>
+            </svg>
+            Dohled po celou dobu.
+          </div>
+        </article>
+
+        <!-- 4 -->
+        <article class="how-step" data-tone="1">
+          <div class="how-head">
+            <div class="how-ico">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 16s2-2 5-2 5 2 8 2 5-2 5-2"></path>
+                <path d="M3 12s2-2 5-2 5 2 8 2 5-2 5-2"></path>
+              </svg>
+            </div>
+            <h4 class="how-title">Jízda & chill</h4>
+          </div>
+          <p class="how-desc">Jezdíš 1–2 h nebo celý den. Pak chill: lehátka, káva, limonády, snacks.</p>
+          <div class="how-tip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+            <a href="#rezervace" class="btn btn-cta how-rebook" style="padding:6px 10px">Rezervovat</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FEATURE GALLERY ===================== -->
+  <section class="feature-gallery" id="galerie" aria-label="Fotogalerie">
+    <div class="container">
+      <div class="feature-grid reveal" data-delay="60">
+        <figure class="big">
+          <img src="_MG_4250.jpg" alt="Skimpark — akce, velká scéna" loading="lazy">
+        </figure>
+        <div class="col">
+          <figure class="small">
+            <img src="_MG_4283.jpg" alt="Jízda na skimboardu — detail" loading="lazy">
+          </figure>
+          <figure class="small">
+            <img src="_MG_4343.jpg" alt="Překážky a zázemí" loading="lazy">
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== PRICING ===================== -->
+  <section id="cenik">
+    <div class="container">
+      <div class="price-head">
+        <h2 class="section-title reveal">Ceník</h2>
+        <div class="price-note reveal" data-delay="40">Instruktáž, prkna i překážky jsou v ceně. Platba na místě.</div>
+      </div>
+
+      <div class="tiers">
+        <!-- tarify (beze změny) -->
+        <article class="tier reveal" data-delay="80" data-tone="1">
+          <div class="t-row">
+            <div class="t-left">
+              <span class="t-name">1 hodina</span>
+            </div>
+            <div class="t-cta">
+              <span class="t-price">200&nbsp;Kč</span>
+              <a href="#rezervace" class="btn btn-cta">Rezervovat</a>
+            </div>
+          </div>
+          <ul class="t-list">
+            <li>Instruktáž v ceně</li>
+            <li>Prkna & překážky k zapůjčení</li>
+            <li>Filtrovaná voda</li>
+          </ul>
+        </article>
+
+        <article class="tier reveal" data-delay="100" data-tone="2">
+          <div class="t-row">
+            <div class="t-left">
+              <span class="t-name">2 hodiny</span>
+            </div>
+            <div class="t-cta">
+              <span class="t-price">300&nbsp;Kč</span>
+              <a href="#rezervace" class="btn btn-cta">Rezervovat</a>
+            </div>
+          </div>
+          <ul class="t-list">
+            <li>Více času na progres</li>
+            <li>Instruktáž v ceně</li>
+            <li>Vybavení v ceně</li>
+          </ul>
+        </article>
+
+        <article class="tier reveal" data-delay="120" data-tone="3">
+          <div class="t-row">
+            <div class="t-left">
+              <span class="t-name">Celý den</span>
+            </div>
+            <div class="t-cta">
+              <span class="t-price">500&nbsp;Kč</span>
+              <a href="#rezervace" class="btn btn-cta">Rezervovat</a>
+            </div>
+          </div>
+          <ul class="t-list">
+            <li>Neomezené ježdění</li>
+            <li>Chill zóna & občerstvení</li>
+            <li>Skupiny: sleva −20% (od 3 os.)</li>
+          </ul>
+        </article>
+
+        <article class="private reveal" data-delay="160">
+          <div>
+            <div class="priv-head">
+              <h3 class="priv-title">Privátní pronájem</h3>
+              <span class="priv-chip">tým • narozeniny • event</span>
+            </div>
+            <p class="priv-desc">Areál jen pro tebe. Flexibilní časy, program na míru. Napiš a domluvíme detaily.</p>
+            <ul class="priv-list">
+              <li>Uzavřený areál</li>
+              <li>Trenér/crew na místě</li>
+              <li>Možné catering & hudba</li>
+            </ul>
+          </div>
+          <div style="align-self:center; justify-self:end; display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="#kontakt" class="btn btn-cta">Poptat termín</a>
+            <a href="#galerie" class="btn btn-ghost">Mrknout na akce</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="price-footnote reveal" data-delay="200">* Skupinová sleva −20% od 3 osob (veřejné vstupy). Ceny jsou konečné.</div>
+    </div>
+  </section>
+
+  <!-- ===================== VOUCHERY (VYPNUTO) =====================
+       Jak sekci vyplnit a zapnout, je v README.md. -->
+  <!-- VOUCHERY-START
+  <section id="vouchery">
+    <div class="container">
+      <div class="price-head">
+        <h2 class="section-title reveal" data-cs="Dárkové vouchery" data-en="Gift vouchers">Dárkové vouchery</h2>
+        <div class="price-note reveal" data-delay="40" data-cs="Platnost DOPLNIT. Voucher pošleme e-mailem." data-en="Valid for DOPLNIT. We send the voucher by e-mail.">Platnost DOPLNIT. Voucher pošleme e-mailem.</div>
+      </div>
+      <div class="tiers">
+        <article class="tier reveal" data-delay="80" data-tone="1">
+          <div class="t-row">
+            <div class="t-left"><span class="t-name" data-cs="Voucher 1 hodina" data-en="1 hour voucher">Voucher 1 hodina</span></div>
+            <div class="t-cta">
+              <span class="t-price">DOPLNIT&nbsp;Kč</span>
+              <a href="DOPLNIT-ODKAZ-STRIPE" class="btn btn-cta" data-cs="Koupit" data-en="Buy">Koupit</a>
+            </div>
+          </div>
+        </article>
+        <article class="tier reveal" data-delay="100" data-tone="2">
+          <div class="t-row">
+            <div class="t-left"><span class="t-name" data-cs="Voucher 2 hodiny" data-en="2 hour voucher">Voucher 2 hodiny</span></div>
+            <div class="t-cta">
+              <span class="t-price">DOPLNIT&nbsp;Kč</span>
+              <a href="DOPLNIT-ODKAZ-STRIPE" class="btn btn-cta" data-cs="Koupit" data-en="Buy">Koupit</a>
+            </div>
+          </div>
+        </article>
+        <article class="tier reveal" data-delay="120" data-tone="3">
+          <div class="t-row">
+            <div class="t-left"><span class="t-name" data-cs="Voucher celý den" data-en="Full day voucher">Voucher celý den</span></div>
+            <div class="t-cta">
+              <span class="t-price">DOPLNIT&nbsp;Kč</span>
+              <a href="DOPLNIT-ODKAZ-STRIPE" class="btn btn-cta" data-cs="Koupit" data-en="Buy">Koupit</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  VOUCHERY-KONEC -->
+
+  <!-- ===================== RESERVATION ===================== -->
+  <section id="rezervace">
+    <div class="container">
+      <h2 class="section-title reveal">Rezervace</h2>
+      <p class="section-sub reveal" data-delay="60">
+        Platba probíhá na místě. O prázdninách doporučujeme rezervovat min. 24&nbsp;h předem.
+      </p>
+
+      <!-- Cal.com embed -->
+      <div class="rez-card reveal" data-delay="100" aria-label="Rezervační kalendář">
+        <iframe
+          class="cal-iframe"
+          title="Rezervační kalendář — Cal.com"
+          src="https://cal.com/pef-skimboard?embed=true&hide_gdpr_banner=true"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allow="fullscreen">
+        </iframe>
+      </div>
+      <div class="rez-fallback reveal" data-delay="120">
+        Pokud by se kalendář nenačetl, otevři ho zde:&nbsp;
+        <a class="btn btn-ghost" href="https://cal.com/pef-skimboard" target="_blank" rel="noreferrer noopener">cal.com/pef-skimboard</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakt">
+    <div class="container">
+      <h2 class="section-title reveal">Kontakt & místo</h2>
+      <p class="section-sub reveal" data-delay="60">
+        Horní Počernice (MHD Svépravice). Parkování omezené. Napiš nebo zavolej — domluvíme detaily i speciální akce.
+      </p>
+
+      <div class="contact-wrap">
+        <!-- VLEVO: info karty -->
+        <div class="contact-info">
+          <div class="contact-card reveal" data-delay="80">
+            <h3 style="margin-top:0" data-i="contactCard1">Napiš / zavolej</h3>
+
+            <p class="contact-row">
+              <!-- phone icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.08 4.18 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.72c.12.9.32 1.77.6 2.61a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.46-1.05a2 2 0 0 1 2.11-.45c.84.28 1.71.48 2.61.6A2 2 0 0 1 22 16.92z"/>
+              </svg>
+              <span>📞 <a href="tel:+420733220300">+420 733 220 300</a> · <a href="tel:+420725370361">+420 725 370 361</a></span>
+            </p>
+
+            <p class="contact-row">
+              <!-- mail icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16v16H4z"/><path d="m22 6-10 7L2 6"/>
+              </svg>
+              <span>✉️ <a href="mailto:skimparkprg@gmail.com">skimparkprg@gmail.com</a></span>
+            </p>
+
+            <div class="contact-actions">
+              <a class="btn btn-ghost" href="#rezervace" data-i="contactCTA">Chci termín</a>
+              <button class="btn btn-ghost" id="btnCopyGPS" type="button" data-i="contactCopyGPS">Kopírovat GPS</button>
+            </div>
+          </div>
+
+          <div class="contact-card reveal" data-delay="120">
+            <h3 style="margin-top:0" data-i="contactCard2">Sítě</h3>
+
+            <!-- Instagram -->
+            <p class="contact-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" aria-label="Instagram">
+                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle cx="12" cy="12" r="3.5"></circle>
+                <circle cx="17" cy="7" r="1.2"></circle>
+              </svg>
+              <a href="https://instagram.com/pef_skimboard" target="_blank" rel="noreferrer noopener">@pef_skimboard</a>
+            </p>
+
+            <!-- TikTok -->
+            <p class="contact-row">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="0" aria-hidden="true" aria-label="TikTok">
+                <path d="M16 3c.8 1.7 2.2 3 4 3v3c-1.7 0-3.3-.6-4.6-1.7l-.4-.3v7.3a6 6 0 1 1-6-6h.5v3h-.5a3 3 0 1 0 3 3V3h3z" fill="#cfd3da"></path>
+              </svg>
+              <a href="#" target="_blank" rel="noreferrer noopener">@pef_skimboard</a>
+            </p>
+
+            <p class="contact-row">
+              <!-- gps pin icon -->
+              <svg viewBox="0 0 24 24" fill="none" stroke="#cfd3da" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 5-9 12-9 12S3 15 3 10a9 9 0 1 1 18 0Z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <a href="https://maps.google.com/?q=50.100765,14.610194" target="_blank" rel="noreferrer noopener">50.100765, 14.610194</a>
+            </p>
+          </div>
+        </div>
+
+        <!-- VPRAVO: mapa -->
+        <aside class="map-card reveal" data-delay="100" aria-label="Mapa umístění skimparku">
+          <div class="map-pin" id="mapLabel">PEF Skimpark Praha</div>
+
+          <iframe
+            title="Google mapa — PEF Skimpark"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=50.100765,14.610194&hl=cs&z=15&output=embed">
+          </iframe>
+
+          <div class="map-actions">
+            <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&destination=50.100765,14.610194&travelmode=driving" target="_blank" rel="noreferrer noopener" id="btnRouteDrive" data-i="contactRouteDrive">Trasa autem</a>
+            <a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&destination=50.100765,14.610194&travelmode=transit" target="_blank" rel="noreferrer noopener" id="btnRouteTransit" data-i="contactRouteTransit">Trasa MHD</a>
+            <a class="btn btn-ghost" href="https://www.google.com/maps/place/50.100765,14.610194" target="_blank" rel="noreferrer noopener" id="btnOpenMaps" data-i="contactOpenMaps">Otevřít v Mapách</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container" style="display:flex;justify-content:flex-start;align-items:center;gap:6px 28px;flex-wrap:wrap;font-size:14px;">
+      <div>© 2025 PEF Skimpark Praha</div>
+      <div>Provozovatel: Martin Šebík · IČO 88010996</div>
+    </div>
+  </footer>
+
+  <!-- FAB: Zpět nahoru -->
+  <button class="to-top" aria-label="Zpět nahoru">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#e8e8ea" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <script>
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          const delay = e.target.getAttribute('data-delay') || 0;
+          setTimeout(()=> e.target.classList.add('visible'), delay);
+          io.unobserve(e.target);
+        }
+      })
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+    // Parallax (hero video only)
+    const px = document.querySelectorAll('[data-parallax]');
+    let lastY = window.scrollY;
+    const parallax = ()=>{
+      const y = window.scrollY; const dy = (y - lastY) * 0.08; lastY += dy;
+      px.forEach(el=>{
+        const speed = parseFloat(el.getAttribute('data-speed') || '-0.1');
+        el.style.transform = `translate3d(0, ${lastY * speed}px, 0)`;
+      });
+      requestAnimationFrame(parallax);
+    };
+    requestAnimationFrame(parallax);
+
+    // Button ripple + magnet
+    const buttons = document.querySelectorAll('.btn');
+    buttons.forEach(btn => {
+      const setPos = (e) => {
+        const r = btn.getBoundingClientRect();
+        const x = e.clientX - r.left;
+        const y = e.clientY - r.top;
+        btn.style.setProperty('--mx', x + 'px');
+        btn.style.setProperty('--my', y + 'px');
+      };
+      btn.addEventListener('pointerenter', (e) => {
+        setPos(e);
+        const r = btn.getBoundingClientRect();
+        const d = Math.max(r.width, r.height) * 2.2;
+        btn.style.setProperty('--drop-d', d + 'px');
+        const x = (e.clientX - (r.left + r.width/2)) * 0.08;
+        const y = (e.clientY - (r.top + r.height/2)) * 0.12;
+        btn.style.transform = `translate(${x}px, ${y - 2}px)`;
+      });
+      let rafId = null, targetX = 0, targetY = 0;
+      btn.addEventListener('pointermove', (e) => {
+        const r = btn.getBoundingClientRect();
+        targetX = e.clientX - r.left; targetY = e.clientY - r.top;
+        if(rafId) return;
+        rafId = requestAnimationFrame(()=>{
+          btn.style.setProperty('--mx', targetX + 'px');
+          btn.style.setProperty('--my', targetY + 'px');
+          const x = (targetX - r.width/2) * 0.08;
+          const y = (targetY - r.height/2) * 0.12;
+          btn.style.transform = `translate(${x}px, ${y - 2}px)`;
+          rafId = null;
+        });
+      });
+      btn.addEventListener('pointerleave', () => {
+        btn.style.setProperty('--drop-d', '0px');
+        btn.style.transform = '';
+      });
+    });
+
+    // Smooth scroll for # links
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href').slice(1);
+        const target = document.getElementById(id);
+        if(target){
+          e.preventDefault();
+          target.scrollIntoView({behavior:'smooth', block:'start'});
+          history.pushState(null, '', '#'+id);
+        }
+      });
+    });
+
+    // FAB: to top
+    const toTop = document.querySelector('.to-top');
+    const updateToTop = ()=>{
+      if(window.scrollY > window.innerHeight * 0.25){
+        toTop.classList.add('show');
+      }else{
+        toTop.classList.remove('show');
+      }
+    };
+    window.addEventListener('scroll', updateToTop, { passive:true });
+    updateToTop();
+    toTop.addEventListener('click', ()=>{
+      const top = document.getElementById('top');
+      if(top){ top.scrollIntoView({behavior:'smooth', block:'start'}); }
+      else { window.scrollTo({top:0, behavior:'smooth'}); }
+    });
+
+    // Video autoplay fallback
+    const heroVideo = document.getElementById('heroVideo');
+    if(heroVideo){
+      heroVideo.muted = true; heroVideo.setAttribute('muted','');
+      heroVideo.setAttribute('playsinline',''); heroVideo.setAttribute('webkit-playsinline','');
+      heroVideo.setAttribute('loop','');
+      const tryPlay = ()=> heroVideo.play().catch(()=>{});
+      document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) tryPlay(); });
+      heroVideo.addEventListener('ended', tryPlay);
+      const playAttempt = heroVideo.play(); if(playAttempt !== undefined){ playAttempt.catch(tryPlay); }
+    }
+
+    // Reduced motion
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){
+      document.querySelectorAll('[data-parallax]').forEach(el=>{ el.style.transform='none'; });
+      document.querySelectorAll('.bg-waves .layer').forEach(l=> l.style.animation = 'none');
+    }
+
+    // ===== Language toggle CZ/EN =====
+    (function(){
+      const LS_KEY = 'pef_lang';
+      const $ = (sel, root=document)=>root.querySelector(sel);
+      const $$ = (sel, root=document)=>Array.from(root.querySelectorAll(sel));
+      const btn = document.getElementById('langSwitch');
+
+      const applyPrices = (to) => {
+        $$('.t-price').forEach(el=>{
+          el.textContent = el.textContent.replace(to==='en' ? 'Kč' : 'CZK', to==='en' ? 'CZK' : 'Kč');
+        });
+      };
+
+      const setMeta = (to)=>{
+        document.documentElement.lang = (to==='en' ? 'en' : 'cs');
+        document.title = (to==='en' ? 'PEF Skimpark Prague' : 'PEF Skimpark Praha');
+        const metaDesc = $('meta[name="description"]');
+        if(metaDesc){
+          metaDesc.setAttribute('content',
+            to==='en'
+              ? 'The largest skimboard arena in Czechia. Public sessions, coaching included, boards and features to borrow. Horní Počernice, Prague.'
+              : 'Největší skimboardová aréna v Česku. Veřejné vstupy, instruktáž v ceně, prkna a překážky k zapůjčení. Horní Počernice, Praha.'
+          );
+        }
+      };
+
+      const copy = {
+        en:{
+          eyebrow: 'Skimboard arena • Prague',
+          heroTitle: 'A skimpark where everyone rides',
+          heroSub: 'Public sessions for all levels. Coaching included, boards and features available. Water is continuously filtered. Chill zone, refreshments and good music.',
+          ctaReserve: 'Book a session',
+          ctaPricing: 'See pricing',
+          scrollDownAria: 'Scroll down to photos',
+          howTitle: 'How it works',
+          howSub: 'Book → arrive → quick briefing → ride...',
+          badges: ['Coaching included','Gear included','Filtered water','Beginner friendly'],
+          steps: [
+            { title:'Booking', desc:'Pick a time in the calendar. In summer, ideally 24 h ahead.', tip:'Pay on site.' },
+            { title:'Arrival', desc:'Horní Počernice — get changed, quick info and straight to the briefing.', tip:'Bring swimwear, towel and water shoes.' },
+            { title:'Briefing & gear', desc:'We’ll cover the basics. Boards and features are available to borrow.', tip:'Supervision throughout.' },
+            { title:'Ride & chill', desc:'Ride for 1–2 h or the whole day. Then chill: loungers, coffee, lemonades, snacks.', tipBtn:'Book again' }
+          ],
+          galAlts: ['Skimpark — event, main scene','Skimboarding — close-up','Features and facilities'],
+          pricingTitle:'Pricing',
+          pricingNote:'Coaching, boards and features are included. Pay on site.',
+          tierNames:['1 hour','2 hours','Full day'],
+          tier1:['Coaching included','Boards & features included','Filtered water'],
+          tier2:['More time to progress','Coaching included','Gear included'],
+          tier3:['Unlimited riding','Chill zone & refreshments','Groups: −20% discount (from 3 people)'],
+          privateTitle:'Private hire',
+          privateChip:'team • birthday • event',
+          privateDesc:'The venue just for you. Flexible times, tailor-made program. Message us and we’ll sort the details.',
+          privateList:['Exclusive venue','Coach/crew on site','Catering & music available'],
+          privateCta1:'Request date',
+          privateCta2:'See events',
+          priceFoot:'* Group discount −20% from 3 people (public sessions). Final prices.',
+          resTitle:'Booking',
+          resSub:'Pay on site. In summer we recommend booking at least 24 h in advance.',
+          resBtn:'Open calendar',
+          resNote:'(Temporary button — will be replaced with an embed.)',
+          contactTitle:'Contact & location',
+          contactSub:'Horní Počernice (public transport: Svépravice). Parking is limited. Message or call us — we’ll arrange details and special events.',
+          contactCard1:'Message / call',
+          contactCTA:'Book now',
+          contactCard2:'Socials',
+          footerLang:'Operated by Martin Šebík · Company ID (IČO): 88010996',
+          toTopAria:'Back to top'
+        },
+        cs:{
+          eyebrow:'Skimboard aréna • Praha',
+          heroTitle:'Skimpark, kde se sveze každý',
+          heroSub:'Veřejné vstupy pro všechny úrovně. Instruktáž v ceně, prkna a překážky k zapůjčení. Voda je průběžně filtrovaná. Chill zóna, občerstvení a dobrá hudba.',
+          ctaReserve:'Rezervovat termín',
+          ctaPricing:'Mrknout na ceník',
+          scrollDownAria:'Sjet dolů na fotky',
+          howTitle:'Jak to u nás funguje',
+          howSub:'Rezervuješ → dorazíš → krátká instruktáž → jezdíš...',
+          badges:['Instruktáž v ceně','Vybavení v ceně','Filtrovaná voda','Vhodné pro nováčky'],
+          steps:[
+            { title:'Rezervace', desc:'Vyber si čas v kalendáři. O prázdninách ideálně 24 h předem.', tip:'Platba probíhá na místě.'},
+            { title:'Příchod', desc:'Horní Počernice — převlékneš se, krátké info a jdeš na briefing.', tip:'Vem plavky, ručník, boty do vody.'},
+            { title:'Instruktáž & vybavení', desc:'Základy vysvětlíme. Prkna a překážky jsou k zapůjčení.', tip:'Dohled po celou dobu.'},
+            { title:'Jízda & chill', desc:'Jezdíš 1–2 h nebo celý den. Pak chill: lehátka, káva, limonády, snacks.', tipBtn:'Rezervovat'}
+          ],
+          galAlts:['Skimpark — akce, velká scéna','Jízda na skimboardu — detail','Překážky a zázemí'],
+          pricingTitle:'Ceník',
+          pricingNote:'Instruktáž, prkna i překážky jsou v ceně. Platba na místě.',
+          tierNames:['1 hodina','2 hodiny','Celý den'],
+          tier1:['Instruktáž v ceně','Prkna & překážky k zapůjčení','Filtrovaná voda'],
+          tier2:['Více času na progres','Instruktáž v ceně','Vybavení v ceně'],
+          tier3:['Neomezené ježdění','Chill zóna & občerstvení','Skupiny: sleva −20% (od 3 os.)'],
+          privateTitle:'Privátní pronájem',
+          privateChip:'tým • narozeniny • event',
+          privateDesc:'Areál jen pro tebe. Flexibilní časy, program na míru. Napiš a domluvíme detaily.',
+          privateList:['Uzavřený areál','Trenér/crew na místě','Možné catering & hudba'],
+          privateCta1:'Poptat termín',
+          privateCta2:'Mrknout na akce',
+          priceFoot:'* Skupinová sleva −20% od 3 osob (veřejné vstupy). Ceny jsou konečné.',
+          resTitle:'Rezervace',
+          resSub:'Platba probíhá na místě. O prázdninách doporučujeme rezervovat min. 24 h předem.',
+          resBtn:'Otevřít kalendář',
+          resNote:'(Dočasné tlačítko — nahradíme embedem.)',
+          contactTitle:'Kontakt & místo',
+          contactSub:'Horní Počernice (MHD Svépravice). Parkování omezené. Napiš nebo zavolej — domluvíme detaily i speciální akce.',
+          contactCard1:'Napiš / zavolej',
+          contactCTA:'Chci termín',
+          contactCard2:'Sítě',
+          footerLang:'Provozovatel: Martin Šebík · IČO 88010996',
+          toTopAria:'Zpět nahoru'
+        }
+      };
+
+      function applyLang(lang){
+        const t = copy[lang];
+        $('.eyebrow') && ($('.eyebrow').textContent = t.eyebrow);
+        $('.hero-title') && ($('.hero-title').textContent = t.heroTitle);
+        $('.hero-sub') && ($('.hero-sub').textContent = t.heroSub);
+        $('.hero-ctas .btn-cta') && ($('.hero-ctas .btn-cta').textContent = t.ctaReserve);
+        $('.hero-ctas .btn-ghost') && ($('.hero-ctas .btn-ghost').textContent = t.ctaPricing);
+        $('.scroll-down') && $('.scroll-down').setAttribute('aria-label', t.scrollDownAria);
+
+        $('#jak .section-title') && ($('#jak .section-title').textContent = t.howTitle);
+        $('#jak .section-sub') && ($('#jak .section-sub').textContent = t.howSub);
+        $$('#jak .how-badge').forEach((el,i)=>{ if(t.badges[i]) el.textContent = t.badges[i]; });
+
+        const steps = $$('#jak .how-step');
+        steps.forEach((step, i)=>{
+          const s = t.steps[i]; if(!s) return;
+          $('.how-title', step) && ($('.how-title', step).textContent = s.title);
+          $('.how-desc', step) && ($('.how-desc', step).textContent = s.desc);
+          const tipBox = $('.how-tip', step);
+          if(tipBox){
+            const btnInTip = $('a.how-rebook', tipBox);
+            if(btnInTip && s.tipBtn){ btnInTip.textContent = s.tipBtn; }
+            else if(!btnInTip){
+              const svg = $('svg', tipBox);
+              tipBox.textContent = '';
+              if(svg) tipBox.appendChild(svg);
+              tipBox.append(' ' + (s.tip || ''));
+            }
+          }
+        });
+
+        const galImgs = $$('#galerie img');
+        galImgs.forEach((img,i)=>{ if(t.galAlts[i]) img.alt = t.galAlts[i]; });
+
+        $('#cenik .section-title') && ($('#cenik .section-title').textContent = t.pricingTitle);
+        $('.price-note') && ($('.price-note').textContent = t.pricingNote);
+
+        const tiers = $$('#cenik .tier[data-tone]');
+        const tierNames = t.tierNames || [];
+        tiers.forEach((tier, i)=>{
+          const nameEl = $('.t-name', tier);
+          if(nameEl && tierNames[i]) nameEl.textContent = tierNames[i];
+        });
+
+        const [t1,t2,t3] = [t.tier1, t.tier2, t.tier3];
+        if(tiers[0]) $$('li', tiers[0]).forEach((li,i)=>{ if(t1 && t1[i]) li.textContent = t1[i]; });
+        if(tiers[1]) $$('li', tiers[1]).forEach((li,i)=>{ if(t2 && t2[i]) li.textContent = t2[i]; });
+        if(tiers[2]) $$('li', tiers[2]).forEach((li,i)=>{ if(t3 && t3[i]) li.textContent = t3[i]; });
+
+        const priv = $('.private');
+        if(priv){
+          $('.priv-title', priv) && ($('.priv-title', priv).textContent = t.privateTitle);
+          $('.priv-chip',  priv) && ($('.priv-chip',  priv).textContent = t.privateChip);
+          $('.priv-desc',  priv) && ($('.priv-desc',  priv).textContent = t.privateDesc);
+          const pList = $$('.priv-list li', priv);
+          pList.forEach((li,i)=>{ if(t.privateList[i]) li.textContent = t.privateList[i]; });
+          const btns = $$('a.btn', priv);
+          if(btns[0]) btns[0].textContent = t.privateCta1;
+          if(btns[1]) btns[1].textContent = t.privateCta2;
+        }
+        $('.price-footnote') && ($('.price-footnote').textContent = t.priceFoot);
+
+        $('#rezervace .section-title') && ($('#rezervace .section-title').textContent = t.resTitle);
+        $('#rezervace .section-sub') && ($('#rezervace .section-sub').textContent = t.resSub);
+        // původní dočasné tlačítko už není, tyto volání jsou bezpečně podmíněná
+        $('#rezervace .btn-cta') && ($('#rezervace .btn-cta').textContent = t.resBtn);
+        const rezNote = $('#rezervace .reveal[data-delay="100"] span');
+        if(rezNote) rezNote.textContent = t.resNote;
+
+        $('#kontakt .section-title') && ($('#kontakt .section-title').textContent = t.contactTitle);
+        $('#kontakt .section-sub') && ($('#kontakt .section-sub').textContent = t.contactSub);
+        const cards = $$('#kontakt .contact-card');
+        if(cards[0]){
+          $('h3', cards[0]).textContent = t.contactCard1;
+          const cta = $('a.btn', cards[0]); if(cta) cta.textContent = t.contactCTA;
+        }
+        if(cards[1]){
+          $('h3', cards[1]).textContent = t.contactCard2;
+        }
+
+        const fLang = $('footer .container > div:last-child');
+        if(fLang) fLang.textContent = t.footerLang;
+
+        $('.to-top') && $('.to-top').setAttribute('aria-label', t.toTopAria);
+
+        applyPrices(lang);
+
+        // Prvky s data-cs / data-en se přeloží samy
+        $$('[data-cs][data-en]').forEach(el=>{ el.textContent = el.getAttribute('data-'+lang); });
+
+        const brand = $('footer .container > div:first-child');
+        if(brand) brand.textContent = (lang==='en' ? '© 2025 PEF Skimpark Prague' : '© 2025 PEF Skimpark Praha');
+
+        if(btn){
+          btn.textContent = (lang==='en' ? 'CZ' : 'ENG');
+          btn.setAttribute('aria-label', lang==='en' ? 'Přepnout do češtiny' : 'Switch to English');
+        }
+
+        setMeta(lang);
+      }
+
+      let lang = localStorage.getItem(LS_KEY) || 'cs';
+      applyLang(lang);
+
+      btn && btn.addEventListener('click', ()=>{
+        lang = (lang==='cs' ? 'en' : 'cs');
+        localStorage.setItem(LS_KEY, lang);
+        applyLang(lang);
+      });
+    })();
+
+    // Copy GPS helper
+    (function(){
+      const gps = '50.100765, 14.610194';
+      const btn = document.getElementById('btnCopyGPS');
+      if(!btn) return;
+      btn.addEventListener('click', async ()=>{
+        try{
+          await navigator.clipboard.writeText(gps);
+          const old = btn.textContent;
+          btn.textContent = (document.documentElement.lang === 'en' ? 'Copied!' : 'Zkopírováno!');
+          setTimeout(()=> btn.textContent = old, 1200);
+        }catch(e){
+          const old = btn.textContent;
+          btn.textContent = (document.documentElement.lang === 'en' ? 'Copy failed' : 'Kopírování selhalo');
+          setTimeout(()=> btn.textContent = old, 1400);
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>
