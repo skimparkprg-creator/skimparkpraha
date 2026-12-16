@@ -1,0 +1,4 @@
+# Netlify zveřejňuje jen složku "public". Nic se nesestavuje.
+[build]
+  publish = "public"
+  command = ""
