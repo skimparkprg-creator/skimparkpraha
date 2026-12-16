@@ -37,7 +37,7 @@ Fotky předem zmenši, ideálně pod 500 kB.
 
 ## Vouchery
 
-Tlačítko „Koupit dárkový voucher“ je pod ceníkem (`id="voucher"` v `public/index.html`).
+Tlačítko „Koupit dárkový voucher“ je v úvodní sekci pod tlačítky „Rezervovat termín“ a „Mrknout na ceník“ (`id="voucher"` v `public/index.html`). Údaje o prodávajícím jsou pod tlačítkem „Info“.
 Rozbalí formulář přímo na stránce. Údaje odešle serverová funkce `netlify/functions/voucher-order.mjs`
 jako odpověď do produkčního Google formuláře. Řádek v listu „Objednávky“, platební e-mail i PDF voucher
 dělá dál stávající Apps Script (spouštěč „From form – On form submit“ → `onVoucherOrder`).
