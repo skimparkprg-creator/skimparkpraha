@@ -8,7 +8,7 @@ Komunikace česky, bez technického žargonu.
 - Netlify zveřejňuje jen složku `public` (viz `netlify.toml`), nic se nesestavuje.
 - GitHub: `skimparkprg-creator/skimparkpraha` (veřejné repo), větev `main`.
 - Netlify projekt: `playful-tarsier-e085c0` (id `e1c3c2dd-a4e7-439b-97e4-4d0ba8838730`), doména skimparkpraha.cz.
-- Rezervační termíny nejsou tady, ale v účtu cal.com.
+- Rezervační termíny nejsou tady, ale v účtu cal.com (viz „Rezervace“ níže).
 
 ## Texty jsou ve třech místech
 Po načtení stránky přepíše texty slovník `const copy` (části `en:` a `cs:`) dole v `index.html`.
@@ -37,6 +37,16 @@ Vrácení: `git revert <commit>`, push a znovu deploy. Nebo v Netlify → Deploy
   po stavu „Zaplaceno“) dělá Apps Script projekt „Untitled project“ na skimparkprg@gmail.com. Nic z toho neduplikovat.
 - Testovat jen s e-mailem skimparkprg@gmail.com a obdarovaným „TEST nevyřizovat“. Každý test = skutečný řádek a e-mail.
 - Funkce se nasazuje jen přes `netlify deploy --prod --dir public --functions netlify/functions` (nebo propojený Git).
+
+## Rezervace (Cal.com)
+- Účet **cal.com/skimparkpraha** (přihlášení přes Google skimparkprg@gmail.com). Do 17. 12. 2026 to byl účet `pef-skimboard`, ke kterému už není přístup.
+- Typy vstupu: `vstup-1-hodina-weekend` (200 Kč), `vstup-2-hodiny-weekend` (300 Kč), `vstup-cely-den-weekend` (500 Kč), platba na místě,
+  15 min pauza po rezervaci, rozvrh „Weekend 11–17“ (so–ne, Europe/Prague). Konflikty i zápis do Google Kalendáře skimparkprg@gmail.com.
+- Na webu jen iframe a záložní odkaz v `<section id="rezervace">`; tlačítka Rezervovat vedou na `#rezervace`.
+- Zápis do tabulky `zakaznici_skimpark_rezervace`: Apps Script „Untitled project“ (funkce `syncCalBookings`, každé pondělí 0–1 h)
+  na skimparkprg@gmail.com. Klíč `CAL_API_KEY` je ve Vlastnostech skriptu (ne v kódu ani v tabulce), **platí do 17. 12. 2027** –
+  před tím vytvořit nový v Cal.com → Nastavení → Vývojář → Klíče API a vyměnit ho tam. Skript řádky jen přidává/aktualizuje.
+- Rezervace s „test“ v poznámce a e-maily ze seznamu `ignoredEmails` se do tabulky nezapisují.
 
 ## Nikdy
 - Do repa nedávat hesla, tajné klíče (`sk_live_…`), seznam voucherových kódů ani údaje zákazníků. Repo je veřejné.
