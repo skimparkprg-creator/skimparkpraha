@@ -41,7 +41,10 @@ Vrácení: `git revert <commit>`, push a znovu deploy. Nebo v Netlify → Deploy
 ## Rezervace (Cal.com)
 - Účet **cal.com/skimparkpraha** (přihlášení přes Google skimparkprg@gmail.com). Do 17. 12. 2026 to byl účet `pef-skimboard`, ke kterému už není přístup.
 - Typy vstupu: `vstup-1-hodina-weekend` (200 Kč), `vstup-2-hodiny-weekend` (300 Kč), `vstup-cely-den-weekend` (500 Kč), platba na místě,
-  15 min pauza po rezervaci, rozvrh „Weekend 11–17“ (so–ne, Europe/Prague). Konflikty i zápis do Google Kalendáře skimparkprg@gmail.com.
+  15 min pauza po rezervaci. Konflikty i zápis do Google Kalendáře skimparkprg@gmail.com.
+- Otevírací dobu řídí aplikace **Skimpark Správa** (https://skimpark-sprava.radovan-sprava-2026.workers.dev, kód `~/skimpark-sprava`,
+  návod `~/skimpark-sprava/NAVOD.md`). Rozvrh „Otevírací doba (řídí aplikace Skimpark Správa)“ (id 2779530, výchozí) nemá
+  týdenní dobu: každý den je zavřený, dokud ho aplikace neotevře výjimkou pro konkrétní datum. Od 17. 12. 2026.
 - Na webu jen iframe a záložní odkaz v `<section id="rezervace">`; tlačítka Rezervovat vedou na `#rezervace`.
 - Zápis do tabulky `zakaznici_skimpark_rezervace`: Apps Script „Untitled project“ (funkce `syncCalBookings`, každé pondělí 0–1 h)
   na skimparkprg@gmail.com. Klíč `CAL_API_KEY` je ve Vlastnostech skriptu (ne v kódu ani v tabulce), **platí do 17. 12. 2027** –
